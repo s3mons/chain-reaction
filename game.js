@@ -296,14 +296,27 @@ function kill(e, label, pts) {
 function stepFoe(e, dt) {
   const def = FOES[e.kind], p = G.player;
   if (e.frozen > 0) e.frozen -= dt;
-  else advance(e, def.speed, dt, () => {
-    const opts = DIRS.filter(d => canEnter(e, e.x + d[0], e.y + d[1], def.swim) && !G.fx[e.y + d[1]][e.x + d[0]]);
-    if (!opts.length) return (e.dir = null);
-    const dist = d => Math.abs(e.x + d[0] - p.x) + Math.abs(e.y + d[1] - p.y);
-    if (Math.random() < 0.3) return (e.dir = opts.sort((a, b) => dist(a) - dist(b))[0]);
-    if (e.dir && opts.includes(e.dir) && Math.random() < 0.65) return e.dir;
-    return (e.dir = opts[Math.floor(Math.random() * opts.length)]);
-  });
+  else {
+    // ระเบิดถูกวางขวางหน้าระหว่างก้าว: หันกลับช่องเดิม ไม่เดินทะลุ
+    if (e.t < 1 && bombAt(e.tx, e.ty) && !bombAt(e.x, e.y)) {
+      [e.x, e.y, e.tx, e.ty, e.t] = [e.tx, e.ty, e.x, e.y, 1 - e.t];
+      e.dir = [e.tx - e.x, e.ty - e.y];
+    }
+    advance(e, def.speed, dt, () => {
+      const opts = DIRS.filter(d => canEnter(e, e.x + d[0], e.y + d[1], def.swim) && !G.fx[e.y + d[1]][e.x + d[0]]);
+      if (!opts.length) return bombAt(e.x, e.y) ? null : (e.dir = null);
+      // ยืนทับช่องระเบิดพอดี: ออกได้เฉพาะทางที่เดินเข้ามา
+      if (e.dir && bombAt(e.x, e.y)) {
+        const back = opts.find(d => d[0] === -e.dir[0] && d[1] === -e.dir[1]);
+        if (back) e.dir = back;
+        return back || null;
+      }
+      const dist = d => Math.abs(e.x + d[0] - p.x) + Math.abs(e.y + d[1] - p.y);
+      if (Math.random() < 0.3) return (e.dir = opts.sort((a, b) => dist(a) - dist(b))[0]);
+      if (e.dir && opts.includes(e.dir) && Math.random() < 0.65) return e.dir;
+      return (e.dir = opts[Math.floor(Math.random() * opts.length)]);
+    });
+  }
 
   const [x, y] = cellOf(e), f = G.fx[y][x];
   if (G.tile[y][x] === 'w' && !def.swim) return kill(e, 'จมน้ำ', 120);

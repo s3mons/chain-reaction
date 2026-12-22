@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chain Reaction</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Chain Reaction</h1>
+    <strong id="lname"></strong>
+    <button id="mute">ปิดเสียง</button>
+    <button id="pause">พัก</button>
+  </header>
+
+  <dl>
+    <div><dt>หัวใจ</dt><dd id="hp"></dd></div>
+    <div><dt>ศัตรู</dt><dd id="foes"></dd></div>
+    <div><dt>เหรียญ</dt><dd id="money"></dd></div>
+    <div><dt>ลูกโซ่/เป้า</dt><dd id="chain"></dd></div>
+    <div><dt>ระเบิด/เป้า</dt><dd id="used"></dd></div>
+    <div><dt>รวมทั้งเกม</dt><dd id="total"></dd></div>
+  </dl>
+
+  <div id="stage"><canvas id="board" aria-label="กระดานเกม"></canvas></div>
+  <p id="stats"></p>
+
+  <div id="els" role="group" aria-label="เลือกธาตุระเบิด"></div>
+
+  <div id="touch">
+    <div id="pad">
+      <button data-k="ArrowUp" aria-label="ขึ้น">▲</button>
+      <button data-k="ArrowLeft" aria-label="ซ้าย">◀</button>
+      <button data-k="ArrowRight" aria-label="ขวา">▶</button>
+      <button data-k="ArrowDown" aria-label="ลง">▼</button>
+    </div>
+    <button id="drop">วางระเบิด</button>
+  </div>
+
+  <p id="keys">เดิน <kbd>WASD</kbd> หรือลูกศร, วางระเบิด <kbd>Space</kbd>, สลับธาตุ <kbd>Q</kbd> <kbd>E</kbd>, เริ่มใหม่ <kbd>R</kbd>, พัก <kbd>P</kbd></p>
+</main>
+
+<section id="panel" role="dialog" aria-labelledby="ptitle">
+  <div id="card">
+    <h2 id="ptitle"></h2>
+    <div id="pbody"></div>
+    <div id="shop">
+      <p>อัปเกรดระเบิด มี <b id="coins"></b> เหรียญ</p>
+      <div id="goods"></div>
+    </div>
+    <div id="pbtns"></div>
+    <nav id="picker" aria-label="เลือกด่าน"></nav>
+    <button id="fresh">เริ่มเกมใหม่ทั้งหมด</button>
+  </div>
+</section>
+<script src="levels.js"></script>
+<script src="game.js"></script>
+<script src="render.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
